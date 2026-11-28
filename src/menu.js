@@ -18,12 +18,12 @@ export class VmMenu {
         this._ext._stopLiveStats();
         this._ext._clearAllIpRetries();
         this._bulkActionResetters = [];
-        const menu = this._ext._indicator.menu;
+        const menu = this._ext._menuSection;
         menu.removeAll();
 
         if (!this._bgClickId) {
-            menu.box.reactive = true;
-            this._bgClickId = menu.box.connect("button-press-event", () => {
+            this._ext._indicator.menu.box.reactive = true;
+            this._bgClickId = this._ext._indicator.menu.box.connect("button-press-event", () => {
                 this.resetBulkActions();
                 return Clutter.EVENT_PROPAGATE;
             });
@@ -142,11 +142,18 @@ export class VmMenu {
         const isRunning = vm.state === "running";
         const stateClass = this._getStateClass(vm.state);
         const quickAction = getQuickActionForState(vm.state);
-        const item = new PopupMenu.PopupSubMenuMenuItem("");
+        const item = new PopupMenu.PopupBaseMenuItem({ reactive: false });
         item.add_style_class_name("vm-toggle-item");
         menu.addMenuItem(item);
-        item.reactive = false;
-        item.remove_all_children();
+        const submenu = new PopupMenu.PopupMenuSection();
+        submenu.actor.visible = false;
+        submenu.isOpen = false;
+        submenu.toggle = () => {
+            submenu.isOpen = !submenu.isOpen;
+            submenu.actor.visible = submenu.isOpen;
+            submenu.emit("open-state-changed", submenu.isOpen);
+        };
+        item.menu = submenu;
 
         const toggleRow = new St.BoxLayout({ style_class: "vm-toggle-row quick-menu-toggle", x_expand: true, y_align: Clutter.ActorAlign.CENTER });
         const mainBtn = new St.Button({ style_class: `quick-toggle button ${stateClass}`, x_expand: true, can_focus: true });
@@ -181,7 +188,7 @@ export class VmMenu {
         }
         item.add_child(toggleRow);
 
-        const submenu = item.menu;
+        menu.addMenuItem(submenu);
         submenu.actor.add_style_class_name("vm-submenu");
         
         const cpuItem = this._createDetailItem("CPU: \u2014"); submenu.addMenuItem(cpuItem);

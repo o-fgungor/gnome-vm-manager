@@ -43,17 +43,17 @@ export default class VmManagerProExtension extends Extension {
             return Clutter.EVENT_STOP;
         });
 
-        const menuScrollView = new St.ScrollView({
+        this._menuScrollView = new St.ScrollView({
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             style_class: "vfade",
             overlay_scrollbars: true,
+            x_expand: true,
+            y_expand: true,
         });
-        const menuBin = this._indicator.menu.actor.bin;
-        menuBin.set_child(null);
-        menuScrollView.add_child(this._indicator.menu.box);
-        menuBin.set_child(menuScrollView);
-        this._menuScrollView = menuScrollView;
+        this._menuSection = new PopupMenu.PopupMenuSection();
+        this._menuScrollView.add_child(this._menuSection.actor);
+        this._indicator.menu.box.add_child(this._menuScrollView);
 
         Main.panel.addToStatusArea(this.uuid, this._indicator);
 
