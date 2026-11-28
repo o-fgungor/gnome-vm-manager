@@ -18,7 +18,7 @@ function runVirsh(args) {
     return new Promise((resolve, reject) => {
         try {
             const proc = Gio.Subprocess.new(
-                ["virsh", "-c", "qemu:///system", ...args],
+                ["env", "LC_ALL=C", "virsh", "-c", "qemu:///system", ...args],
                 Gio.SubprocessFlags.STDOUT_PIPE |
                     Gio.SubprocessFlags.STDERR_PIPE,
             );
@@ -192,7 +192,7 @@ export function startEventListener(onEvent, onDied) {
     _eventCancellable = new Gio.Cancellable();
 
     _eventProc = Gio.Subprocess.new(
-        ["virsh", "-c", "qemu:///system", "event", "--all", "--loop"],
+                ["env", "LC_ALL=C", "virsh", "-c", "qemu:///system", "event", "--all", "--loop"],
         Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE,
     );
 
