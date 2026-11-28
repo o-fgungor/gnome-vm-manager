@@ -1,3 +1,4 @@
+import Gio from 'gi://Gio';
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import St from "gi://St";
 import Clutter from "gi://Clutter";
@@ -196,6 +197,19 @@ export class VmMenu {
         submenu.addMenuItem(sshUserItem);
 
         submenu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
+        const displayItem = isRunning ? this._createActionButton("Display Spice/Vnc", () => {
+            try {
+                Gio.Subprocess.new(
+                    ["virt-manager", "--connect", "qemu:///system", "--show-domain-console", vm.name],
+                    Gio.SubprocessFlags.NONE
+                );
+                this._ext._indicator.menu.close();
+            } catch (e) {
+                Main.notify("VM Manager", `Failed to open display for ${vm.name}: ${e.message}`);
+            }
+        }) : null;
+        if (displayItem) submenu.addMenuItem(displayItem);
 
         const sshItem = isRunning ? this._createActionButton("SSH", () => {
             const defaultUser = this._ext._settings.get_string("ssh-default-user") || GLib.get_user_name();
